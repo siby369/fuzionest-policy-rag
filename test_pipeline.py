@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from agents import ask_policy_assistant
+from agents import _extract_cited_sources, ask_policy_assistant
 from ingest import ingest_document, retrieve_top_k
 from main import DEMO_QUESTIONS
 
@@ -122,6 +122,14 @@ def run_tests() -> None:
     assert res_e["distance_filtered"] is False
     assert res_e["best_distance"] < 0.65
     print("   PASS: Optional distance threshold blocked Q3 pre-LLM and allowed Q1.")
+
+    print("7. Testing ASCII and fullwidth bracket citation parsing...")
+    fw_sources = _extract_cited_sources(
+        "Casual Leave can be taken for 0.5 to 3 days 【Page 2, Section: 1. Casual Leave (7-CL)】.",
+        q1_chunks,
+    )
+    assert fw_sources == ["Page 2 | 1. Casual Leave (7-CL)"], f"Unexpected: {fw_sources}"
+    print("   PASS: Exact source extraction works for both [...] and 【...】 brackets.")
     print("\nALL TESTS PASSED.")
 
 

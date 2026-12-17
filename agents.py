@@ -205,13 +205,17 @@ def checker_agent(
 def _extract_cited_sources(final_answer: str, chunks: list[dict[str, Any]]) -> list[str]:
     """Match page/section citations appearing in the final answer against retrieved chunks."""
     lowered = final_answer.lower()
-    if "does not contain" in lowered and not re.search(r"\[page\s+\d+", lowered):
+    if "does not contain" in lowered and not re.search(r"[\[【]page\s+\d+", lowered):
         return []
 
     cited: list[str] = []
     seen: set[tuple[int, str]] = set()
 
-    for m in re.finditer(r"\[Page\s+(\d+),\s*Section:\s*([^\]]+)\]", final_answer, re.IGNORECASE):
+    for m in re.finditer(
+        r"[\[【]Page\s+(\d+),\s*Section:\s*([^\]】]+)[\]】]",
+        final_answer,
+        re.IGNORECASE,
+    ):
         page_num, sec = int(m.group(1)), m.group(2).strip().lower()
         for ch in chunks:
             if ch["page"] == page_num and ch["section"].lower() == sec:

@@ -8,13 +8,13 @@ from ingest import ensure_ingested
 DEMO_QUESTIONS = [
     (
         "Q1 (Direct Policy Lookup)",
-        "How many Casual Leaves and Sick Leaves do regular employees get per year, "
+        "What are the minimum and maximum days allowed for Casual Leave and Sick Leave, "
         "can unused days carry forward, and can Casual Leave be combined with Sick Leave or Earned Leave?",
     ),
     (
         "Q2 (Multi-Rule & Formula Check)",
-        "How is Earned Leave accrued, up to how many days can unused Earned Leave be carried forward, "
-        "and how is leave encashment calculated and taxed during service?",
+        "How is Earned Leave accrued, how many working days advance notice is required, "
+        "up to how many days can unused Earned Leave carry forward, and what is the leave encashment formula?",
     ),
     (
         "Q3 (Unanswerable Question - Not In Document)",

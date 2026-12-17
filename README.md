@@ -10,8 +10,8 @@ A small, explainable Retrieval-Augmented Generation (RAG) system built for Fuzio
 ## Quick Setup & Run
 
 ```bash
-git clone <your-repo-url>
-cd task2-policy-rag
+git clone https://github.com/siby369/fuzionest-policy-rag.git
+cd fuzionest-policy-rag
 pip install -r requirements.txt
 ```
 
@@ -79,10 +79,10 @@ Once chunks become 384-dimensional vectors, you need a place to store those vect
 ### 4. Retrieval (Top 3 Chunks)
 When a question comes in, `retrieve_top_k` embeds just that question with the exact same `all-MiniLM-L6-v2` model and asks ChromaDB for the 3 closest chunks (`n_results=3`). Passing only the top 3 chunks keeps the LLM prompt small, fast, and focused on the exact paragraphs needed to answer, along with their page and section tags for citations.
 
-ChromaDB always returns the 3 nearest chunks even when a question is completely off-topic. On this 4-page PDF, valid leave questions match at cosine distances around `0.21 to 0.32`, whereas off-topic questions like group health insurance score around `0.74`. By default, off-topic questions rely on the Answerer and Checker seeing that none of the 3 chunks answer the question and refusing cleanly. You can also enable `--max-distance 0.65` (or `MAX_COSINE_DISTANCE=0.65`) as a second guard to reject weak matches before calling the LLM.
+ChromaDB always returns the 3 nearest chunks even when a question is completely off-topic. On this 4-page PDF, valid leave questions match at cosine distances of about `0.2 to 0.4`, whereas off-topic questions like group health insurance score around `0.74`. By default, off-topic questions rely on the Answerer and Checker seeing that none of the 3 chunks answer the question and refusing cleanly. You can also enable `--max-distance 0.65` (or `MAX_COSINE_DISTANCE=0.65`) as a second guard to reject weak matches before calling the LLM.
 
 ### 5. Two-Agent Check (Answerer + Checker)
-Even when given only 3 chunks, a single LLM call can slip in outside HR assumptions (like saying "maternity leave is 12 weeks" when the policy says 26 weeks (12 weeks only if she already has two or more children)) or invent an answer when the PDF stays silent. Separating generation and verification fixes that:
+Even when given only 3 chunks, a single LLM call can slip in outside HR assumptions, like saying "maternity leave is 12 weeks" when the policy says 26 weeks (12 weeks only if she already has two or more children), or invent an answer when the PDF stays silent. Separating generation and verification fixes that:
 - **Agent 1 (Answerer)** writes an answer strictly from the 3 chunks with `[Page X, Section: Y]` citations, or states that the document does not cover the topic.
 - **Agent 2 (Checker)** audits every number, claim, and page citation against those same 3 chunks. If anything is unsupported or misquoted, it replies `VERDICT: REVISE` with specific fixes.
 - The Answerer revises up to **2 rounds max** so the conversation cannot loop forever, and then the system prints the full transcript and final cited answer.
